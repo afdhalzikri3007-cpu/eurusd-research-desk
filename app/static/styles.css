@@ -92,8 +92,9 @@ a:hover {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--teal);
+  color: #052e16;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,8 +124,10 @@ a:hover {
 }
 
 .nav-link.active {
-  background: var(--ink);
-  color: #fff;
+  background: var(--teal-bg);
+  color: var(--teal);
+  border: 1px solid var(--teal-border);
+  font-weight: 600;
 }
 
 .container {
@@ -331,15 +334,20 @@ button:disabled {
 
 .btn-primary {
   background: var(--teal);
-  color: #fff;
+  color: #052e16;
+  font-weight: 700;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #0d625b;
+  background: #34d399;
 }
 
 .btn-dark {
-  background: var(--ink);
-  color: #fff;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.btn-dark:hover:not(:disabled) {
+  background: #223049;
 }
 
 .btn-ghost {
