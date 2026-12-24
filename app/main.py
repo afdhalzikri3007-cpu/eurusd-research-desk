@@ -476,9 +476,10 @@ def api_news(
 def api_news_analyze(data: dict = Body(...)):
     text = str(data.get("text", ""))
     provider = str(data.get("provider", "gemini")).lower()
+    model = data.get("model")
     api_key = data.get("api_key")
     try:
-        return analyze_news_sentiment(text=text, api_key=api_key, provider=provider)
+        return analyze_news_sentiment(text=text, api_key=api_key, provider=provider, model=model)
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=422)
 

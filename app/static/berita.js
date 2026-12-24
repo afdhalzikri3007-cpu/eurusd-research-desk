@@ -39,13 +39,13 @@
   async function analyzeSentiment() {
     const host = document.getElementById("sentiment-result");
     const text = document.getElementById("news_text").value;
-    const provider = document.getElementById("llm_provider").value;
+    const [provider, model] = document.getElementById("llm_provider").value.split(":");
     const apiKey = document.getElementById("llm_key").value;
 
     const res = await fetch("/api/news/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, provider, api_key: apiKey || null }),
+      body: JSON.stringify({ text, provider, model: model || null, api_key: apiKey || null }),
     });
     const d = await res.json();
     host.textContent = "";

@@ -198,6 +198,7 @@ def analyze_news_sentiment(
     text: str,
     api_key: str | None = None,
     provider: str = "gemini",
+    model: str | None = None,
 ) -> dict:
     """
     Meringkas sentimen makro berita EUR/USD.
@@ -248,8 +249,17 @@ def analyze_news_sentiment(
             parsed = json.loads(content)
             mode_label = "llm_openai"
         else:
+            allowed_gemini = {
+                "gemini-3.8-flash",
+                "gemini-3.1-pro-preview",
+                "gemini-3-flash-preview",
+                "gemini-2.5-flash",
+                "gemini-2.5-pro",
+                "gemini-2.0-flash",
+            }
+            selected_model = model if model in allowed_gemini else "gemini-3.8-flash"
             resp = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}",
+                f"https://generativelanguage.googleapis.com/v1beta/models/{selected_model}:generateContent?key={key}",
                 headers={"Content-Type": "application/json"},
                 json={
                     "contents": [{"parts": [{"text": f"{system_prompt}\n\nBerita:\n{clean_text[:3000]}"}]}],
