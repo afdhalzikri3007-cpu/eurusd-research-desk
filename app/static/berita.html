@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Berita &amp; Sentimen AI · EUR/USD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Berita Ekonomi &amp; Sentimen AI</h1>
+        <p class="page-subtitle">
+          Cek jadwal berita besar (FOMC, NFP, CPI, ECB) agar tidak masuk pasar saat harga bergejolak, plus analisis teks berita.
+        </p>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Status Jendela Blackout Berita (±2 Jam)</h2>
+        <div id="news-status-banner" class="alert alert-info">Memuat status jadwal berita...</div>
+
+        <form id="news-check-form" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="ref_ts">Uji Tanggal/Waktu UTC Tertentu (Opsional)</label>
+            <div class="btn-row">
+              <input id="ref_ts" type="text" placeholder="2027-01-08T13:30:00Z" style="flex:1;" />
+              <button type="submit" class="btn-ghost btn-sm">Cek Blackout</button>
+              <button type="button" id="btn-news-now" class="btn-ghost btn-sm">Waktu Sekarang</button>
+            </div>
+          </div>
+        </form>
+
+        <h3>Jadwal Event Penting EUR/USD</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu (UTC)</th>
+                <th>Mata Uang</th>
+                <th>Event</th>
+                <th class="num">Jarak (Jam)</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Analisis Sentimen Berita (Lokal / AI)</h2>
+        <p class="muted">
+          Tempel teks atau judul berita ekonomi. Tanpa API key, sistem memakai mode lokal. Jika mengisi API key, key dipakai sekali saja dan tidak disimpan.
+        </p>
+        <form id="sentiment-form">
+          <div class="field">
+            <label for="news_text">Teks atau Judul Berita Ekonomi</label>
+            <textarea id="news_text" rows="5" placeholder="Contoh: The Fed signaled slower rate cuts as US CPI rose faster than expected, strengthening the dollar."></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="llm_provider">Provider AI (Opsional)</label>
+              <select id="llm_provider">
+                <option value="gemini">Google Gemini (2.0 Flash)</option>
+                <option value="openai">OpenAI (GPT-4o-mini)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="llm_key">API Key (Opsional)</label>
+              <input id="llm_key" type="password" placeholder="Kosongkan = mode lokal" autocomplete="off" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">Analisis Sentimen</button>
+            <button type="button" id="btn-sample-news" class="btn-ghost btn-sm">Isi Contoh Berita</button>
+          </div>
+        </form>
+
+        <div id="sentiment-result" style="margin-top:16px;"></div>
+
+        <details class="guide-box">
+          <summary>Panduan Pasang API Key Gemini / OpenAI (Opsional)</summary>
+          <ol class="muted" style="margin:0;padding-left:18px;">
+            <li><strong>Cara cepat:</strong> Tempel key langsung di kolom <em>API Key</em> di atas (hanya aktif untuk satu kali klik).</li>
+            <li><strong>Cara permanen (.env):</strong> Salin file <code>.env.example</code> menjadi <code>.env</code> di folder <code>eurusd-web</code>, isi <code>GEMINI_API_KEY=...</code> atau <code>OPENAI_API_KEY=...</code>, lalu restart server.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/berita.js"></script>
+</body>
+</html>

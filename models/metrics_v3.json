@@ -1,0 +1,304 @@
+{
+  "version": "v3",
+  "generated_at": "2026-12-24T04:51:31.983825+00:00",
+  "data_source": "Yahoo Finance EURUSD=X (1h aggregated strictly to H4 & D1 UTC)",
+  "leakage_audit": {
+    "legacy_daily": {
+      "name": "Yahoo 1d Lama (v1/v2)",
+      "rows": 1048,
+      "start_date": "2022-12-01",
+      "end_date": "2026-12-14",
+      "close_eq_open_count": 770,
+      "close_eq_open_pct": 73.47,
+      "small_body_count": 915,
+      "small_body_pct": 87.31,
+      "inconsistent_ohlc_count": 35,
+      "trivial_rule_acc": 0.8052,
+      "mid_next_corr": 0.8059,
+      "mid_gap1_corr": 0.0246,
+      "autocorr_body_next": 0.0072,
+      "leakage_detected": true,
+      "verdict": "KEBOCORAN TERDETEKSI: Feed menunjukkan Close mendekati Open dan aturan midpoint terlalu tinggi."
+    },
+    "v3_h4": {
+      "name": "Agregasi 1h -> H4 (v3)",
+      "rows": 4268,
+      "start_date": "2024-04-18",
+      "end_date": "2026-12-24",
+      "close_eq_open_count": 191,
+      "close_eq_open_pct": 4.48,
+      "small_body_count": 192,
+      "small_body_pct": 4.5,
+      "inconsistent_ohlc_count": 0,
+      "trivial_rule_acc": 0.4999,
+      "mid_next_corr": -0.0079,
+      "mid_gap1_corr": -0.0145,
+      "autocorr_body_next": 0.0115,
+      "leakage_detected": false,
+      "verdict": "BERSIH: Tidak ditemukan kebocoran snapshot Close==Open atau korelasi midpoint semu."
+    },
+    "v3_d1": {
+      "name": "Agregasi 1h -> D1 (v3)",
+      "rows": 701,
+      "start_date": "2024-04-18",
+      "end_date": "2026-12-24",
+      "close_eq_open_count": 13,
+      "close_eq_open_pct": 1.85,
+      "small_body_count": 13,
+      "small_body_pct": 1.85,
+      "inconsistent_ohlc_count": 0,
+      "trivial_rule_acc": 0.5,
+      "mid_next_corr": 0.0562,
+      "mid_gap1_corr": 0.0139,
+      "autocorr_body_next": -0.0339,
+      "leakage_detected": false,
+      "verdict": "BERSIH: Tidak ditemukan kebocoran snapshot Close==Open atau korelasi midpoint semu."
+    }
+  },
+  "timeframes": {
+    "H4": {
+      "timeframe": "H4",
+      "total_clean_rows": 4218,
+      "train_rows": 3374,
+      "test_rows": 844,
+      "train_range": "2024-04-30 s.d. 2026-06-15",
+      "test_range": "2026-06-15 s.d. 2026-12-24",
+      "price_bounds": {
+        "min": 1.01823,
+        "max": 1.20846
+      },
+      "winner_model": "LogisticRegression(C=1.0)",
+      "candidates": [
+        {
+          "name": "LogisticRegression(C=1.0)",
+          "cv_accuracy": 0.5181,
+          "cv_roc_auc": 0.5186,
+          "cv_log_loss": 0.7083
+        },
+        {
+          "name": "LogisticRegression(C=0.2)",
+          "cv_accuracy": 0.5221,
+          "cv_roc_auc": 0.5165,
+          "cv_log_loss": 0.7065
+        },
+        {
+          "name": "RandomForest(depth=4)",
+          "cv_accuracy": 0.5078,
+          "cv_roc_auc": 0.5137,
+          "cv_log_loss": 0.6961
+        },
+        {
+          "name": "HistGradientBoosting(depth=3)",
+          "cv_accuracy": 0.5028,
+          "cv_roc_auc": 0.5013,
+          "cv_log_loss": 0.7156
+        },
+        {
+          "name": "SVC(linear, C=0.1)",
+          "cv_accuracy": 0.4907,
+          "cv_roc_auc": 0.4931,
+          "cv_log_loss": 0.6939
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.5569,
+        "majority_baseline": 0.5569,
+        "f1_macro": 0.3577,
+        "roc_auc": 0.4969,
+        "log_loss": 0.6881,
+        "brier_score": 0.2475,
+        "return_mae": 0.000933,
+        "return_zero_baseline_mae": 0.000926,
+        "implied_close_mae": 0.00105,
+        "random_walk_close_mae": 0.00104
+      },
+      "threshold_analysis": [
+        {
+          "threshold": 0.5,
+          "trades": 844,
+          "coverage_pct": 100.0,
+          "win_rate": 0.5569
+        },
+        {
+          "threshold": 0.52,
+          "trades": 844,
+          "coverage_pct": 100.0,
+          "win_rate": 0.5569
+        },
+        {
+          "threshold": 0.53,
+          "trades": 762,
+          "coverage_pct": 90.28,
+          "win_rate": 0.5564
+        },
+        {
+          "threshold": 0.55,
+          "trades": 0,
+          "coverage_pct": 0.0,
+          "win_rate": null
+        },
+        {
+          "threshold": 0.58,
+          "trades": 0,
+          "coverage_pct": 0.0,
+          "win_rate": null
+        },
+        {
+          "threshold": 0.6,
+          "trades": 0,
+          "coverage_pct": 0.0,
+          "win_rate": null
+        }
+      ],
+      "calibration_buckets": [
+        {
+          "bucket": "< 0.45",
+          "count": 0,
+          "avg_pred_p_up": null,
+          "actual_up_rate": null
+        },
+        {
+          "bucket": "0.45 - 0.50",
+          "count": 844,
+          "avg_pred_p_up": 0.4696,
+          "actual_up_rate": 0.4431
+        },
+        {
+          "bucket": "0.50 - 0.55",
+          "count": 0,
+          "avg_pred_p_up": null,
+          "actual_up_rate": null
+        },
+        {
+          "bucket": ">= 0.55",
+          "count": 0,
+          "avg_pred_p_up": null,
+          "actual_up_rate": null
+        }
+      ],
+      "bundle_file": "model_v3_h4.joblib"
+    },
+    "D1": {
+      "timeframe": "D1",
+      "total_clean_rows": 651,
+      "train_rows": 520,
+      "test_rows": 131,
+      "train_range": "2024-06-26 s.d. 2026-06-23",
+      "test_range": "2026-06-24 s.d. 2026-12-23",
+      "price_bounds": {
+        "min": 1.01823,
+        "max": 1.20846
+      },
+      "winner_model": "SVC(linear, C=0.1)",
+      "candidates": [
+        {
+          "name": "SVC(linear, C=0.1)",
+          "cv_accuracy": 0.5372,
+          "cv_roc_auc": 0.5068,
+          "cv_log_loss": 0.7272
+        },
+        {
+          "name": "LogisticRegression(C=0.2)",
+          "cv_accuracy": 0.4907,
+          "cv_roc_auc": 0.4994,
+          "cv_log_loss": 0.769
+        },
+        {
+          "name": "LogisticRegression(C=1.0)",
+          "cv_accuracy": 0.4907,
+          "cv_roc_auc": 0.4972,
+          "cv_log_loss": 0.8453
+        },
+        {
+          "name": "HistGradientBoosting(depth=3)",
+          "cv_accuracy": 0.4744,
+          "cv_roc_auc": 0.4833,
+          "cv_log_loss": 0.8084
+        },
+        {
+          "name": "RandomForest(depth=4)",
+          "cv_accuracy": 0.4674,
+          "cv_roc_auc": 0.4829,
+          "cv_log_loss": 0.7092
+        }
+      ],
+      "test_metrics": {
+        "accuracy": 0.5725,
+        "majority_baseline": 0.5725,
+        "f1_macro": 0.3641,
+        "roc_auc": 0.4512,
+        "log_loss": 0.6859,
+        "brier_score": 0.2463,
+        "return_mae": 0.002481,
+        "return_zero_baseline_mae": 0.002473,
+        "implied_close_mae": 0.00279,
+        "random_walk_close_mae": 0.00278
+      },
+      "threshold_analysis": [
+        {
+          "threshold": 0.5,
+          "trades": 131,
+          "coverage_pct": 100.0,
+          "win_rate": 0.5725
+        },
+        {
+          "threshold": 0.52,
+          "trades": 131,
+          "coverage_pct": 100.0,
+          "win_rate": 0.5725
+        },
+        {
+          "threshold": 0.53,
+          "trades": 130,
+          "coverage_pct": 99.24,
+          "win_rate": 0.5692
+        },
+        {
+          "threshold": 0.55,
+          "trades": 116,
+          "coverage_pct": 88.55,
+          "win_rate": 0.5776
+        },
+        {
+          "threshold": 0.58,
+          "trades": 47,
+          "coverage_pct": 35.88,
+          "win_rate": 0.5106
+        },
+        {
+          "threshold": 0.6,
+          "trades": 5,
+          "coverage_pct": 3.82,
+          "win_rate": 0.6
+        }
+      ],
+      "calibration_buckets": [
+        {
+          "bucket": "< 0.45",
+          "count": 116,
+          "avg_pred_p_up": 0.424,
+          "actual_up_rate": 0.4224
+        },
+        {
+          "bucket": "0.45 - 0.50",
+          "count": 15,
+          "avg_pred_p_up": 0.4577,
+          "actual_up_rate": 0.4667
+        },
+        {
+          "bucket": "0.50 - 0.55",
+          "count": 0,
+          "avg_pred_p_up": null,
+          "actual_up_rate": null
+        },
+        {
+          "bucket": ">= 0.55",
+          "count": 0,
+          "avg_pred_p_up": null,
+          "actual_up_rate": null
+        }
+      ],
+      "bundle_file": "model_v3_d1.joblib"
+    }
+  }
+}

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workstation Trading · EUR/USD v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Sinyal &amp; Hitung Risiko</h1>
+        <p class="page-subtitle">
+          Cek arah peluang (<code>BUY</code>, <code>SELL</code>, atau <code>NO-TRADE</code>), batas rugi (SL), target (TP), dan ukuran lot yang sesuai modal Anda.
+        </p>
+      </div>
+      <div class="segmented" role="group" aria-label="Pilih Timeframe">
+        <button type="button" id="tf-h4" class="active" data-tf="H4">H4 (4-Jam)</button>
+        <button type="button" id="tf-d1" data-tf="D1">D1 (Harian)</button>
+      </div>
+    </section>
+
+    <section class="split-workstation">
+      <div>
+        <form id="trade-form" class="panel" novalidate>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Input Harga &amp; Risiko</h2>
+            <span id="tf-badge" class="badge badge-buy">Timeframe H4</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" id="btn-load-latest" class="btn-ghost btn-sm">Muat Harga Terbaru</button>
+            <button type="button" id="btn-refresh-online" class="btn-ghost btn-sm">Perbarui Data Online</button>
+          </div>
+          <div id="feed-status" class="muted" style="margin-bottom:10px;"></div>
+
+          <div class="field">
+            <label for="timestamp">Waktu Candle UTC</label>
+            <input id="timestamp" name="timestamp" type="text" placeholder="2026-12-24T04:00:00Z" required />
+            <div class="field-err" data-err="timestamp"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="open">Open</label>
+              <input id="open" name="open" type="number" step="0.00001" required />
+              <div class="field-err" data-err="open"></div>
+            </div>
+            <div class="field">
+              <label for="high">High</label>
+              <input id="high" name="high" type="number" step="0.00001" required />
+              <div class="field-err" data-err="high"></div>
+            </div>
+            <div class="field">
+              <label for="low">Low</label>
+              <input id="low" name="low" type="number" step="0.00001" required />
+              <div class="field-err" data-err="low"></div>
+            </div>
+            <div class="field">
+              <label for="close">Close</label>
+              <input id="close" name="close" type="number" step="0.00001" required />
+              <div class="field-err" data-err="close"></div>
+            </div>
+          </div>
+
+          <h3>Modal &amp; Biaya Broker</h3>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" id="preset-std" class="btn-ghost btn-sm">Standard (1.2p)</button>
+            <button type="button" id="preset-ecn" class="btn-ghost btn-sm">Raw/ECN (0.2p + $7)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="balance">Modal ($ USD)</label>
+              <input id="balance" name="balance" type="number" step="10" value="1000" />
+              <div class="field-err" data-err="balance"></div>
+            </div>
+            <div class="field">
+              <label for="risk_pct">Risiko / Trade (%)</label>
+              <input id="risk_pct" name="risk_pct" type="number" step="0.1" value="1.0" />
+              <div class="field-err" data-err="risk_pct"></div>
+            </div>
+            <div class="field">
+              <label for="threshold">Batas Yakin (0.50-0.80)</label>
+              <input id="threshold" name="threshold" type="number" step="0.01" value="0.53" />
+              <div class="field-err" data-err="threshold"></div>
+            </div>
+            <div class="field">
+              <label for="sl_atr_mult">Jarak SL (× ATR)</label>
+              <input id="sl_atr_mult" name="sl_atr_mult" type="number" step="0.1" value="1.2" />
+            </div>
+            <div class="field">
+              <label for="tp_atr_mult">Jarak TP (× ATR)</label>
+              <input id="tp_atr_mult" name="tp_atr_mult" type="number" step="0.1" value="2.0" />
+            </div>
+            <div class="field">
+              <label for="spread_pips">Spread (pips)</label>
+              <input id="spread_pips" name="spread_pips" type="number" step="0.1" value="1.2" />
+            </div>
+            <div class="field">
+              <label for="commission_per_lot">Komisi ($/std lot)</label>
+              <input id="commission_per_lot" name="commission_per_lot" type="number" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="slippage_pips">Slippage (pips)</label>
+              <input id="slippage_pips" name="slippage_pips" type="number" step="0.1" value="0.2" />
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin:6px 0 14px;cursor:pointer;">
+            <input type="checkbox" id="use_news_filter" checked />
+            Aktifkan Filter Blackout Berita Ekonomi (±2 jam FOMC/NFP/CPI/ECB)
+          </label>
+
+          <div class="btn-row">
+            <button type="submit" id="btn-analyze" class="btn-primary">Analisis Sinyal &amp; Rencana Risiko</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div id="result-area">
+          <div class="panel muted">Memuat candle terbaru dan menjalankan analisis awal...</div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Grafik 24 Candle Terakhir &amp; Level Entry/SL/TP</h2>
+            <span id="chart-meta" class="muted"></span>
+          </div>
+          <svg id="candle-svg" class="chart" aria-label="Grafik candlestick EUR/USD"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">Jurnal Paper Trading (Uji Demo 4–12 Minggu)</h2>
+          <p class="muted" style="margin:2px 0 0;">Simpan sinyal yang dipilih secara lokal di browser untuk mengecek performa nyata sebelum memakai dana riil.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-export-journal" class="btn-ghost btn-sm">Unduh CSV</button>
+          <button type="button" id="btn-clear-journal" class="btn-ghost btn-sm">Hapus Jurnal</button>
+        </div>
+      </div>
+      <div id="journal-stats" class="btn-row" style="margin-bottom:10px;"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu (UTC)</th>
+              <th>TF</th>
+              <th>Sinyal</th>
+              <th class="num">P(Naik)</th>
+              <th class="num">Entry</th>
+              <th class="num">SL</th>
+              <th class="num">TP</th>
+              <th class="num">Lot</th>
+              <th>Hasil Demo</th>
+            </tr>
+          </thead>
+          <tbody id="journal-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/trading.js"></script>
+</body>
+</html>

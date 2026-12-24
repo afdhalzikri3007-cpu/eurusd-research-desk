@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backtest &amp; Audit · EUR/USD v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Uji Strategi &amp; Kejujuran Data</h1>
+        <p class="page-subtitle">
+          Simulasi modal pada 20% data terbaru setelah dipotong spread, komisi, dan slippage broker.
+        </p>
+      </div>
+      <div class="segmented">
+        <button type="button" id="bt-h4" class="active">H4 (4-Jam)</button>
+        <button type="button" id="bt-d1">D1 (Harian)</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pengaturan Simulasi</h2>
+      <form id="bt-form">
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" id="bt-preset-std" class="btn-ghost btn-sm">Standard (1.2p)</button>
+          <button type="button" id="bt-preset-ecn" class="btn-ghost btn-sm">Raw/ECN (0.2p + $7)</button>
+          <button type="button" id="bt-preset-zero" class="btn-ghost btn-sm">Tanpa Biaya (0p)</button>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label for="bt_balance">Modal Awal ($)</label><input id="bt_balance" type="number" step="50" value="1000" /></div>
+          <div class="field"><label for="bt_risk">Risiko / Trade (%)</label><input id="bt_risk" type="number" step="0.1" value="1.0" /></div>
+          <div class="field"><label for="bt_spread">Spread (pips)</label><input id="bt_spread" type="number" step="0.1" value="1.2" /></div>
+          <div class="field"><label for="bt_comm">Komisi ($/lot)</label><input id="bt_comm" type="number" step="0.5" value="0" /></div>
+          <div class="field"><label for="bt_slip">Slippage (pips)</label><input id="bt_slip" type="number" step="0.1" value="0.2" /></div>
+          <div class="field"><label for="bt_thr">Ambang Probabilitas</label><input id="bt_thr" type="number" step="0.01" value="0.53" /></div>
+          <div class="field"><label for="bt_sl">SL (× ATR)</label><input id="bt_sl" type="number" step="0.1" value="1.2" /></div>
+          <div class="field"><label for="bt_tp">TP (× ATR)</label><input id="bt_tp" type="number" step="0.1" value="2.0" /></div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Jalankan Backtest Out-of-Sample</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="bt-cards" class="grid-4"></section>
+
+    <section class="panel" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Kurva Ekuitas: Gross (Garis Putus) vs Net Setelah Biaya Broker (Teal)</h2>
+        <span id="bt-period" class="muted"></span>
+      </div>
+      <svg id="equity-svg" class="chart" aria-label="Kurva ekuitas backtest"></svg>
+    </section>
+
+    <section class="panel">
+      <h2>Riwayat Transaksi Simulasi (50 Terbaru)</h2>
+      <div class="table-scroll-y">
+        <table>
+          <thead>
+            <tr>
+              <th>Entry (UTC)</th>
+              <th>Exit (UTC)</th>
+              <th>Arah</th>
+              <th class="num">Lot</th>
+              <th class="num">Entry</th>
+              <th class="num">Exit</th>
+              <th>Alasan</th>
+              <th class="num">Gross ($)</th>
+              <th class="num">Biaya ($)</th>
+              <th class="num">Net ($)</th>
+              <th class="num">R</th>
+            </tr>
+          </thead>
+          <tbody id="bt-trades-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="audit-section">
+      <h2>Audit Kebocoran Data (Before vs After Fix) &amp; Evaluasi Model v3</h2>
+      <p class="muted">Bukti terukur mengapa feed harian lama (<code>EURUSD=X 1d</code>) tampak akurat namun bocor, dan metrik jujur setelah dire-agregasi dari <code>1h</code>.</p>
+      <div id="audit-tables">Memuat audit...</div>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/backtest.js"></script>
+</body>
+</html>

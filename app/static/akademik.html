@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Akademik RPL3504 (JB16) · EUR/USD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Tugas Kuliah RPL3504 (JB16)</h1>
+        <p class="page-subtitle">
+          Model asli kelompok (SVC Linear &amp; Ridge) sesuai Jobsheet 16, lengkap dengan panduan penilaian dosen.
+        </p>
+      </div>
+      <span class="badge badge-academic">Mode Akademik (JB16)</span>
+    </section>
+
+    <div class="alert alert-info">
+      <strong>Catatan Penting:</strong> Halaman ini khusus untuk presentasi dan penilaian kuliah. Untuk simulasi open posisi trading dengan data bersih, gunakan menu <a href="/trading"><strong>Sinyal Trading</strong></a>.
+    </div>
+
+    <section class="split-workstation">
+      <div>
+        <form id="jb16-form" class="panel" novalidate>
+          <h2>Input Data Harian (Format JB16)</h2>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <select id="jb16-sample-select" style="flex:1;padding:8px;border:1px solid var(--border-strong);border-radius:6px;"></select>
+            <button type="button" id="btn-jb16-fill" class="btn-ghost btn-sm">Isi Contoh</button>
+          </div>
+
+          <div class="field">
+            <label for="acad_date">Tanggal</label>
+            <input id="acad_date" type="date" value="2026-11-27" required />
+            <div class="field-err" data-aerr="date"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="acad_open">Open</label><input id="acad_open" type="number" step="0.000001" required /><div class="field-err" data-aerr="open"></div></div>
+            <div class="field"><label for="acad_high">High</label><input id="acad_high" type="number" step="0.000001" required /><div class="field-err" data-aerr="high"></div></div>
+            <div class="field"><label for="acad_low">Low</label><input id="acad_low" type="number" step="0.000001" required /><div class="field-err" data-aerr="low"></div></div>
+            <div class="field"><label for="acad_close">Close</label><input id="acad_close" type="number" step="0.000001" required /><div class="field-err" data-aerr="close"></div></div>
+          </div>
+          <button type="submit" class="btn-dark">Prediksi Model JB16 Asli</button>
+        </form>
+      </div>
+
+      <div>
+        <div id="jb16-result" class="panel muted">Tekan "Isi Contoh" lalu "Prediksi Model JB16 Asli" untuk melihat keluaran SVC &amp; Ridge original.</div>
+
+        <div class="panel">
+          <h2>Visualisasi Candle Input</h2>
+          <svg id="jb16-candle" class="chart" aria-label="Candle JB16"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Metrik Evaluasi Asli JB16</h2>
+        <div id="jb16-metrics-host">Memuat metrik...</div>
+      </div>
+      <div class="panel">
+        <h2>Kesesuaian Modul PDF Dosen</h2>
+        <div id="jb16-modules-host">Memuat pemetaan...</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Rubrik Penilaian Dosen &amp; Alur Demo (Jobsheet 16 OBE)</h2>
+      <p class="muted">Ringkasan langsung dari <code>Jobsheet_Praktikum_Machine_Learning_RPL3504_Siap_Publisher_2026.pdf</code> (Bab 16) agar Anda siap saat presentasi.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Kriteria Penilaian (Skor 1-4)</th>
+              <th>Syarat Nilai Maksimal (4 = Sangat Baik)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Ketepatan Proses &amp; Implementasi</strong></td>
+              <td>Alur <code>input -&gt; validasi -&gt; prediksi -&gt; interpretasi</code> berjalan benar dan bisa dijelaskan.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Analisis &amp; Interpretasi</strong></td>
+              <td>Menjelaskan arti metrik (Acc, F1, MAE, R2), visualisasi, dan keterbatasan model secara jujur.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Eksperimen &amp; Keputusan</strong></td>
+              <td>Ada perbandingan model/parameter (misal SVC vs Ridge, atau audit data lama vs v3) dengan alasan jelas.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Reproducibility &amp; Dokumentasi</strong></td>
+              <td>Notebook dapat di-Run All, ada README, model card, 5 smoke test valid + 3 input tidak valid.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Integritas &amp; Tanggung Jawab</strong></td>
+              <td>Sumber data/bantuan AI dicatat transparan, batas klaim jelas (prototipe bukan penasihat keuangan).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="guide-box">
+        <summary>Urutan Demo Presentasi 5-7 Menit (Sesuai Langkah 14 JB16)</summary>
+        <p class="muted" style="margin:0;">
+          <strong>Masalah</strong> (prediksi arah EUR/USD) &rarr; <strong>Data</strong> (dataset harian JB16 + temuan audit kebocoran) &rarr; <strong>Metode</strong> (SVC Linear &amp; Ridge di JB16, serta pemisahan ke v3 H4/D1) &rarr; <strong>Hasil</strong> (metrik asli vs OOS bersih) &rarr; <strong>Demo</strong> (uji input valid &amp; invalid) &rarr; <strong>Keterbatasan</strong> (bukan jaminan profit) &rarr; <strong>Rekomendasi</strong> (uji akun demo/paper trading).
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/akademik.js"></script>
+</body>
+</html>

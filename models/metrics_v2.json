@@ -1,0 +1,20 @@
+{
+  "best_reg": {
+    "name": "Ridge(0.1)",
+    "cv_mae": 0.00221,
+    "test_mae": 0.00214,
+    "test_rmse": 0.00295,
+    "test_r2": 0.9844,
+    "baseline_mae": 0.00299
+  },
+  "best_clf": {
+    "name": "LogisticRegression",
+    "cv_acc": 0.6848,
+    "test_acc": 0.7136,
+    "test_f1": 0.7086,
+    "baseline_acc": 0.5729
+  },
+  "train_rows": 794,
+  "test_rows": 199,
+  "total_clean_rows": 993
+}

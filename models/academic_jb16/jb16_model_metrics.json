@@ -1,0 +1,18 @@
+{
+  "train_rows": 830,
+  "test_rows": 208,
+  "regresi": {
+    "model": "Ridge(alpha=0.1)",
+    "MAE": 0.00199,
+    "RMSE": 0.00274,
+    "R2": 0.9848
+  },
+  "klasifikasi": {
+    "model": "SVC(kernel='linear', C=0.1, probability=True)",
+    "Accuracy": 0.7933,
+    "Precision": 0.7614,
+    "Recall": 0.7528,
+    "F1_Macro": 0.7886,
+    "ROC_AUC": 0.8627
+  }
+}

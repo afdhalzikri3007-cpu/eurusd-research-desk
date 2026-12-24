@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beranda · EUR/USD Workstation & RPL3504</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header id="topbar" class="topbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Alat Bantu &amp; Riset EUR/USD</h1>
+        <p class="page-subtitle">
+          Pilih mode tugas kuliah (RPL3504) atau simulasi trading harian dengan data bersih dan manajemen risiko otomatis.
+        </p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/trading">Cek Sinyal Trading</a>
+        <a class="btn btn-ghost" href="/akademik">Mode Tugas Kuliah</a>
+      </div>
+    </section>
+
+    <section class="grid-4" id="summary-cards">
+      <div class="stat-card"><div class="stat-label">Memuat status...</div><div class="stat-value">-</div></div>
+    </section>
+
+    <section class="grid-2" style="margin-top: 18px;">
+      <article class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Mode Kuliah (RPL3504 / JB16)</h2>
+          <span class="badge badge-academic">Original 100%</span>
+        </div>
+        <p class="muted">
+          Menjalankan model asli tugas kelompok dari <code>JB16_Integrasi_Web</code> (SVC Linear dan Ridge) lengkap dengan pemetaan modul dosen dan rubrik penilaian OBE.
+        </p>
+        <ul class="muted" style="padding-left: 18px;">
+          <li>Cocok untuk presentasi dan demonstrasi mata kuliah.</li>
+          <li>Akurasi uji asli 79,33% pada dataset <code>eurusd_jb16.csv</code>.</li>
+          <li>Hanya untuk edukasi karena dataset harian lama memiliki kebocoran data.</li>
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="/akademik">Buka Halaman Akademik</a>
+      </article>
+
+      <article class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Mode Trading (H4 &amp; D1)</h2>
+          <span class="badge badge-buy">Data Bersih</span>
+        </div>
+        <p class="muted">
+          Membantu menentukan peluang <code>BUY</code>, <code>SELL</code>, atau <code>NO-TRADE</code> beserta jarak Stop Loss, Take Profit, dan ukuran lot yang aman untuk modal Anda.
+        </p>
+        <ul class="muted" style="padding-left: 18px;">
+          <li>Mendukung timeframe 4-Jam (H4) dan Harian (D1) dari data 1-jam (MT5 atau Yahoo Finance).</li>
+          <li>Backtest menghitung spread, komisi, dan slippage broker.</li>
+          <li>Dilengkapi Jurnal Paper Trading untuk latihan di akun demo.</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" href="/trading">Buka Sinyal Trading</a>
+          <a class="btn btn-ghost btn-sm" href="/backtest">Lihat Backtest</a>
+          <a class="btn btn-ghost btn-sm" href="/berita">Cek Berita</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Harga Terbaru EUR/USD (H4 &amp; D1)</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Timeframe</th>
+              <th>Waktu Candle (UTC)</th>
+              <th class="num">Open</th>
+              <th class="num">High</th>
+              <th class="num">Low</th>
+              <th class="num">Close</th>
+              <th class="num">ATR (14)</th>
+              <th class="num">RSI (14)</th>
+              <th>Status Model</th>
+            </tr>
+          </thead>
+          <tbody id="latest-table-body">
+            <tr><td colspan="9" class="muted">Memuat candle terbaru H4 &amp; D1...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Status Kalender Berita Ekonomi Terkini</h2>
+      <div id="home-news-box" class="muted">Memuat jadwal berita...</div>
+    </section>
+
+    <p class="footer-note">
+      Catatan: Alat bantu keputusan trading dan simulasi ini tetap membutuhkan disiplin manajemen risiko serta validasi di akun demo (<em>paper trading</em>). Tidak ada sistem machine learning yang menjamin profit 100% di pasar forex.
+    </p>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/home.js"></script>
+</body>
+</html>
