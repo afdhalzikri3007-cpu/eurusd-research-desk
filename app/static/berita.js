@@ -60,20 +60,34 @@
         ? "badge-sell"
         : "badge-neutral";
 
-    host.appendChild(el("div", { class: "panel", style: "margin-bottom:0;" }, [
-      el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;" }, [
+    const modeInfo = d.model_used
+      ? `Mode: ${d.mode} (${d.model_used}) · Keyakinan: ${d.confidence}`
+      : `Mode: ${d.mode} · Keyakinan: ${d.confidence}`;
+
+    const children = [
+      el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;" }, [
         el("span", { class: `badge ${badgeClass}`, text: d.bias }),
-        el("span", { class: "muted", text: `Mode: ${d.mode} · Keyakinan: ${d.confidence}` }),
+        el("span", { class: "muted", text: modeInfo }),
       ]),
       el("p", { style: "margin:0 0 8px;font-weight:600;", text: d.summary }),
       el("div", {
         class: `alert ${d.should_pause_trade ? "alert-warning" : "alert-info"}`,
-        style: "margin-bottom:0;",
+        style: d.fallback_note ? "margin-bottom:8px;" : "margin-bottom:0;",
         text: d.should_pause_trade
           ? `Rekomendasi: Tahan entry sementara. ${d.caution}`
           : d.caution,
       }),
-    ]));
+    ];
+
+    if (d.fallback_note) {
+      children.push(el("div", {
+        class: "alert alert-warning",
+        style: "margin-bottom:0;font-size:0.85rem;",
+        text: d.fallback_note,
+      }));
+    }
+
+    host.appendChild(el("div", { class: "panel", style: "margin-bottom:0;" }, children));
   }
 
   document.getElementById("news-check-form").addEventListener("submit", async (e) => {

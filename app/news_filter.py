@@ -251,41 +251,83 @@ def analyze_news_sentiment(
         else:
             allowed_gemini = {
                 "gemini-3.8-flash",
+                "gemini-3.7-flash",
+                "gemini-3.6-flash",
+                "gemini-3.5-flash",
+                "gemini-3.5-flash-lite",
+                "gemini-3.1-flash-lite",
                 "gemini-3.1-pro-preview",
                 "gemini-3-flash-preview",
                 "gemini-2.5-flash",
                 "gemini-2.5-pro",
                 "gemini-2.0-flash",
             }
-            selected_model = model if model in allowed_gemini else "gemini-3.8-flash"
-            resp = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{selected_model}:generateContent?key={key}",
-                headers={"Content-Type": "application/json"},
-                json={
-                    "contents": [{"parts": [{"text": f"{system_prompt}\n\nBerita:\n{clean_text[:3000]}"}]}],
-                    "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
-                },
-                timeout=20.0,
-            )
-            resp.raise_for_status()
-            raw_txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            m = re.search(r"\{.*\}", raw_txt, re.S)
-            parsed = json.loads(m.group(0) if m else raw_txt)
+            selected_model = model if model in allowed_gemini else "gemini-3.5-flash"
+            candidates = [selected_model]
+            for fb_model in ("gemini-3.5-flash", "gemini-3.1-flash-lite"):
+                if fb_model not in candidates:
+                    candidates.append(fb_model)
+
+            parsed = None
+            used_model = selected_model
+            fallback_note = None
+            last_exc: Exception | None = None
+
+            for idx, candidate_model in enumerate(candidates):
+                try:
+                    resp = httpx.post(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{candidate_model}:generateContent?key={key}",
+                        headers={"Content-Type": "application/json"},
+                        json={
+                            "contents": [{"parts": [{"text": f"{system_prompt}\n\nBerita:\n{clean_text[:3000]}"}]}],
+                            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+                        },
+                        timeout=12.0,
+                    )
+                    resp.raise_for_status()
+                    raw_txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    m = re.search(r"\{.*\}", raw_txt, re.S)
+                    parsed = json.loads(m.group(0) if m else raw_txt)
+                    used_model = candidate_model
+                    if idx > 0 and last_exc is not None:
+                        err_code = getattr(getattr(last_exc, "response", None), "status_code", None)
+                        reason = f"HTTP {err_code}" if err_code else type(last_exc).__name__
+                        fallback_note = f"Model {selected_model} sedang sibuk/gagal ({reason}), otomatis dialihkan ke {candidate_model}."
+                    break
+                except httpx.HTTPStatusError as exc:
+                    last_exc = exc
+                    if exc.response.status_code in {429, 503, 404} and idx + 1 < len(candidates):
+                        continue
+                    raise
+                except httpx.TimeoutException as exc:
+                    last_exc = exc
+                    if idx + 1 < len(candidates):
+                        continue
+                    raise
+
+            if parsed is None:
+                raise last_exc or RuntimeError("Gagal memanggil Gemini API.")
             mode_label = "llm_gemini"
 
         allowed_bias = {"HAWKISH_USD", "HAWKISH_EUR", "NETRAL", "HIGH_VOLATILITY_RISK"}
         bias = str(parsed.get("bias", "NETRAL")).upper()
         if bias not in allowed_bias:
             bias = "NETRAL"
-        return {
+        result = {
             "mode": mode_label,
+            "model_used": used_model if provider != "openai" else "gpt-4o-mini",
             "bias": bias,
             "confidence": str(parsed.get("confidence", "sedang")).lower(),
             "summary": str(parsed.get("summary", ""))[:400],
             "caution": str(parsed.get("caution", "Tetap patuhi filter blackout dan manajemen risiko."))[:300],
             "should_pause_trade": bool(parsed.get("should_pause_trade", bias == "HIGH_VOLATILITY_RISK")),
         }
+        if provider != "openai" and fallback_note:
+            result["fallback_note"] = fallback_note
+        return result
     except Exception as exc:
         fallback = _lexicon_sentiment(clean_text)
-        fallback["fallback_note"] = f"Panggilan LLM gagal ({type(exc).__name__}), beralih ke analyzer lokal."
+        err_code = getattr(getattr(exc, "response", None), "status_code", None)
+        reason = f"HTTP {err_code}" if err_code else type(exc).__name__
+        fallback["fallback_note"] = f"Panggilan LLM gagal ({reason}), beralih ke analyzer lokal."
         return fallback

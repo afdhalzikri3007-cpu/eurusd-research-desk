@@ -27,6 +27,15 @@ from app.academic import (
 from app.backtest import run_walkforward_backtest
 from app.data_pipeline import ROOT, load_timeframe_df
 from app.features import FEATURE_LABELS, build_features, build_single_row_features, get_feature_cols
+from app.journal import (
+    add_journal_entry,
+    clear_journal_entries,
+    delete_journal_entry,
+    export_journal_csv,
+    export_journal_pdf,
+    list_journal_entries,
+    update_journal_status,
+)
 from app.news_filter import analyze_news_sentiment, get_news_status, is_timestamp_blackout
 from app.risk import (
     BROKER_PRESETS,
@@ -504,3 +513,63 @@ def api_academic_info():
 def api_academic_predict(data: dict = Body(...)):
     status, payload = predict_jb16(data)
     return JSONResponse(payload, status_code=status)
+
+
+# ============================ JURNAL PAPER TRADING (SQLITE + CSV + PDF) ============================
+
+@app.get("/api/journal")
+def api_journal_list():
+    return list_journal_entries()
+
+
+@app.post("/api/journal")
+def api_journal_create(data: dict = Body(...)):
+    try:
+        item = add_journal_entry(data)
+        return JSONResponse(item, status_code=201)
+    except (ValueError, KeyError, TypeError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+
+@app.patch("/api/journal/{entry_id}")
+def api_journal_update(entry_id: int, data: dict = Body(...)):
+    try:
+        updated = update_journal_status(entry_id, str(data.get("status", "")))
+        if not updated:
+            return JSONResponse({"error": "Catatan jurnal tidak ditemukan."}, status_code=404)
+        return updated
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=422)
+
+
+@app.delete("/api/journal/{entry_id}")
+def api_journal_delete(entry_id: int):
+    if not delete_journal_entry(entry_id):
+        return JSONResponse({"error": "Catatan jurnal tidak ditemukan."}, status_code=404)
+    return {"deleted": True, "id": entry_id}
+
+
+@app.delete("/api/journal")
+def api_journal_clear():
+    count = clear_journal_entries()
+    return {"cleared": count}
+
+
+@app.get("/api/journal/export/csv")
+def api_journal_export_csv():
+    csv_text = export_journal_csv()
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="jurnal_paper_trading_eurusd.csv"'},
+    )
+
+
+@app.get("/api/journal/export/pdf")
+def api_journal_export_pdf():
+    pdf_bytes = export_journal_pdf()
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="laporan_jurnal_paper_trading_eurusd.pdf"'},
+    )

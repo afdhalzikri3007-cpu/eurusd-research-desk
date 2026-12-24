@@ -138,14 +138,21 @@
           type: "button",
           class: "btn-dark btn-sm",
           text: "Catat ke Jurnal Paper Trading",
-          onclick: (e) => {
+          onclick: async (e) => {
             const btn = e.currentTarget;
-            addJournalEntry(d);
-            btn.textContent = "Tercatat ✓";
-            setTimeout(() => { btn.textContent = "Catat ke Jurnal Paper Trading"; }, 1800);
-            toast(`Sinyal ${d.signal.decision} (${d.timeframe}) dicatat ke Jurnal Paper Trading.`, "success");
-            const jPanel = document.getElementById("journal-body")?.closest(".panel");
-            flashEl(jPanel, true);
+            try {
+              setBusy(btn, true, "Menyimpan...");
+              await addJournalEntry(d);
+              btn.textContent = "Tercatat ✓";
+              setTimeout(() => { btn.textContent = "Catat ke Jurnal Paper Trading"; }, 1800);
+              toast(`Sinyal ${d.signal.decision} (${d.timeframe}) disimpan ke SQLite Jurnal Paper Trading.`, "success");
+              const jPanel = document.getElementById("journal-body")?.closest(".panel");
+              flashEl(jPanel, true);
+            } catch (err) {
+              toast(`Gagal menyimpan jurnal: ${err.message}`, "error");
+            } finally {
+              btn.disabled = false;
+            }
           },
         }),
       ]),
@@ -223,94 +230,140 @@
     ]);
   }
 
-  // ======================== JURNAL PAPER TRADING ========================
-  function loadJournal() {
+  // ======================== JURNAL PAPER TRADING (SQLITE) ========================
+  let journalCache = [];
+
+  async function migrateLocalJournalIfNeeded(currentItems) {
+    let legacy = [];
     try {
-      return JSON.parse(localStorage.getItem(JOURNAL_KEY) || "[]");
+      legacy = JSON.parse(localStorage.getItem(JOURNAL_KEY) || "[]");
     } catch {
-      return [];
+      legacy = [];
     }
+    if (!Array.isArray(legacy) || !legacy.length) return false;
+    if (currentItems.length > 0) {
+      localStorage.removeItem(JOURNAL_KEY);
+      return false;
+    }
+    for (const row of legacy.slice().reverse()) {
+      await fetch("/api/journal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: row.timestamp,
+          timeframe: row.timeframe,
+          decision: row.decision,
+          p_up: row.p_up,
+          entry: row.entry,
+          sl: row.sl,
+          tp: row.tp,
+          lot: row.lot,
+          rr: row.rr,
+          status: row.status,
+        }),
+      });
+    }
+    localStorage.removeItem(JOURNAL_KEY);
+    return true;
   }
 
-  function saveJournal(items) {
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify(items));
-    renderJournal();
-  }
-
-  function addJournalEntry(d) {
-    const items = loadJournal();
-    items.unshift({
-      id: `${Date.now()}`,
-      timestamp: d.timestamp,
-      timeframe: d.timeframe,
-      decision: d.signal.decision,
-      p_up: d.signal.p_up,
-      entry: d.trade_plan.entry,
-      sl: d.trade_plan.stop_loss,
-      tp: d.trade_plan.take_profit,
-      lot: d.trade_plan.lot_size,
-      rr: d.trade_plan.rr_ratio,
-      status: d.signal.decision === "NO-TRADE" ? "SKIP" : "OPEN",
+  async function addJournalEntry(d) {
+    const res = await fetch("/api/journal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        timestamp: d.timestamp,
+        timeframe: d.timeframe,
+        decision: d.signal.decision,
+        p_up: d.signal.p_up,
+        entry: d.trade_plan.entry,
+        sl: d.trade_plan.stop_loss,
+        tp: d.trade_plan.take_profit,
+        lot: d.trade_plan.lot_size,
+        rr: d.trade_plan.rr_ratio,
+        status: d.signal.decision === "NO-TRADE" ? "SKIP" : "OPEN",
+      }),
     });
-    saveJournal(items);
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || "Gagal menyimpan ke SQLite.");
+    await renderJournal();
   }
 
-  function renderJournal() {
-    const items = loadJournal();
+  async function renderJournal() {
     const body = document.getElementById("journal-body");
-    const stats = document.getElementById("journal-stats");
-    body.textContent = "";
-    stats.textContent = "";
+    const statsEl = document.getElementById("journal-stats");
+    try {
+      const res = await fetch("/api/journal");
+      let data = await res.json();
+      if (await migrateLocalJournalIfNeeded(data.items || [])) {
+        const res2 = await fetch("/api/journal");
+        data = await res2.json();
+      }
+      const items = data.items || [];
+      const stats = data.stats || { total: 0, closed: 0, win_rate: 0, total_r: 0 };
+      journalCache = items;
 
-    const closed = items.filter((x) => x.status === "WIN" || x.status === "LOSS");
-    const wins = closed.filter((x) => x.status === "WIN").length;
-    const totalR = closed.reduce((acc, x) => acc + (x.status === "WIN" ? Number(x.rr || 1.5) : -1), 0);
+      body.textContent = "";
+      statsEl.textContent = "";
 
-    stats.appendChild(el("span", { class: "badge", text: `Total Catatan: ${items.length}` }));
-    stats.appendChild(el("span", { class: "badge", text: `Selesai (WIN/LOSS): ${closed.length}` }));
-    stats.appendChild(el("span", {
-      class: "badge badge-buy",
-      text: `Win Rate Demo: ${closed.length ? ((wins / closed.length) * 100).toFixed(1) : "0.0"}%`,
-    }));
-    stats.appendChild(el("span", {
-      class: `badge ${totalR >= 0 ? "badge-buy" : "badge-sell"}`,
-      text: `Akumulasi R: ${totalR >= 0 ? "+" : ""}${totalR.toFixed(2)}R`,
-    }));
-
-    if (!items.length) {
-      body.appendChild(el("tr", {}, el("td", { colspan: "9", class: "muted", text: "Belum ada catatan paper trading. Klik 'Catat ke Jurnal Paper Trading' di atas." })));
-      return;
-    }
-
-    items.forEach((item, idx) => {
-      const sel = el("select", {
-        onchange: (e) => {
-          const all = loadJournal();
-          all[idx].status = e.target.value;
-          saveJournal(all);
-          toast(`Status jurnal diubah ke ${e.target.value}.`, "info");
-        },
-      }, ["OPEN", "WIN", "LOSS", "SKIP"].map((opt) => {
-        const o = el("option", { value: opt, text: opt });
-        if (item.status === opt) o.selected = true;
-        return o;
+      statsEl.appendChild(el("span", { class: "badge", text: `Total Catatan: ${stats.total}` }));
+      statsEl.appendChild(el("span", { class: "badge", text: `Selesai (WIN/LOSS): ${stats.closed}` }));
+      statsEl.appendChild(el("span", {
+        class: "badge badge-buy",
+        text: `Win Rate Demo: ${Number(stats.win_rate || 0).toFixed(1)}%`,
+      }));
+      const totalR = Number(stats.total_r || 0);
+      statsEl.appendChild(el("span", {
+        class: `badge ${totalR >= 0 ? "badge-buy" : "badge-sell"}`,
+        text: `Akumulasi R: ${totalR >= 0 ? "+" : ""}${totalR.toFixed(2)}R`,
       }));
 
-      body.appendChild(el("tr", {}, [
-        el("td", { class: "num", text: item.timestamp }),
-        el("td", { text: item.timeframe }),
-        el("td", {}, el("span", {
-          class: `badge ${item.decision === "BUY" ? "badge-buy" : item.decision === "SELL" ? "badge-sell" : "badge-neutral"}`,
-          text: item.decision,
-        })),
-        el("td", { class: "num", text: fmtPct(item.p_up * 100, 1) }),
-        el("td", { class: "num", text: fmtNum(item.entry, 5) }),
-        el("td", { class: "num", text: fmtNum(item.sl, 5) }),
-        el("td", { class: "num", text: fmtNum(item.tp, 5) }),
-        el("td", { class: "num", text: Number(item.lot).toFixed(2) }),
-        el("td", {}, sel),
-      ]));
-    });
+      if (!items.length) {
+        body.appendChild(el("tr", {}, el("td", { colspan: "9", class: "muted", text: "Belum ada catatan paper trading. Klik 'Catat ke Jurnal Paper Trading' di atas." })));
+        return;
+      }
+
+      items.forEach((item) => {
+        const sel = el("select", {
+          onchange: async (e) => {
+            const newStatus = e.target.value;
+            const patchRes = await fetch(`/api/journal/${item.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: newStatus }),
+            });
+            if (patchRes.ok) {
+              toast(`Status jurnal #${item.id} diubah ke ${newStatus}.`, "info");
+              await renderJournal();
+            } else {
+              toast("Gagal memperbarui status jurnal.", "error");
+            }
+          },
+        }, ["OPEN", "WIN", "LOSS", "SKIP"].map((opt) => {
+          const o = el("option", { value: opt, text: opt });
+          if (item.status === opt) o.selected = true;
+          return o;
+        }));
+
+        body.appendChild(el("tr", {}, [
+          el("td", { class: "num", text: item.timestamp }),
+          el("td", { text: item.timeframe }),
+          el("td", {}, el("span", {
+            class: `badge ${item.decision === "BUY" ? "badge-buy" : item.decision === "SELL" ? "badge-sell" : "badge-neutral"}`,
+            text: item.decision,
+          })),
+          el("td", { class: "num", text: fmtPct(item.p_up * 100, 1) }),
+          el("td", { class: "num", text: fmtNum(item.entry, 5) }),
+          el("td", { class: "num", text: fmtNum(item.sl, 5) }),
+          el("td", { class: "num", text: fmtNum(item.tp, 5) }),
+          el("td", { class: "num", text: Number(item.lot).toFixed(2) }),
+          el("td", {}, sel),
+        ]));
+      });
+    } catch (err) {
+      body.textContent = "";
+      body.appendChild(el("tr", {}, el("td", { colspan: "9", class: "muted", text: `Gagal memuat jurnal SQLite: ${err.message}` })));
+    }
   }
 
   document.getElementById("tf-h4").addEventListener("click", () => { setTimeframe("H4"); loadLatest(false, document.getElementById("tf-h4")); });
@@ -340,27 +393,28 @@
   });
 
   document.getElementById("btn-export-journal").addEventListener("click", () => {
-    const items = loadJournal();
-    if (!items.length) {
+    if (!journalCache.length) {
       toast("Jurnal masih kosong.", "warning");
       return;
     }
-    const cols = ["timestamp", "timeframe", "decision", "p_up", "entry", "sl", "tp", "lot", "rr", "status"];
-    const lines = [cols.join(","), ...items.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "jurnal_paper_trading_eurusd.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast("Jurnal berhasil diunduh (CSV).", "success");
+    window.location.href = "/api/journal/export/csv";
+    toast("Mengunduh jurnal (CSV)...", "success");
   });
 
-  document.getElementById("btn-clear-journal").addEventListener("click", () => {
+  document.getElementById("btn-export-pdf").addEventListener("click", () => {
+    if (!journalCache.length) {
+      toast("Jurnal masih kosong.", "warning");
+      return;
+    }
+    window.location.href = "/api/journal/export/pdf";
+    toast("Mengunduh laporan jurnal (PDF)...", "success");
+  });
+
+  document.getElementById("btn-clear-journal").addEventListener("click", async () => {
+    await fetch("/api/journal", { method: "DELETE" });
     localStorage.removeItem(JOURNAL_KEY);
-    renderJournal();
-    toast("Jurnal paper trading dikosongkan.", "info");
+    await renderJournal();
+    toast("Jurnal paper trading di SQLite dikosongkan.", "info");
   });
 
   renderJournal();
