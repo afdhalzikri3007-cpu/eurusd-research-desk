@@ -99,8 +99,8 @@
     for (let i = 0; i <= 4; i++) {
       const val = lo + ((hi - lo) * i) / 4;
       const y = yOf(val);
-      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
-      const lbl = svgEl("text", { x: W - padR + 6, y: y + 4, fill: "#64748b", "font-size": 11 });
+      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#1f2d45", "stroke-width": 1 }));
+      const lbl = svgEl("text", { x: W - padR + 6, y: y + 4, fill: "#94a3b8", "font-size": 11 });
       lbl.textContent = val.toFixed(5);
       svgNode.appendChild(lbl);
     }
@@ -111,7 +111,7 @@
     bars.forEach((b, idx) => {
       const cx = padL + idx * step + step / 2;
       const bull = b.close >= b.open;
-      const color = bull ? "#0f766e" : "#b91c1c";
+      const color = bull ? "#10b981" : "#ef4444";
       svgNode.appendChild(svgEl("line", { x1: cx, y1: yOf(b.high), x2: cx, y2: yOf(b.low), stroke: color, "stroke-width": 1.6 }));
       const topY = yOf(Math.max(b.open, b.close));
       const botY = yOf(Math.min(b.open, b.close));
@@ -128,9 +128,9 @@
     // Trade plan horizontal lines (Entry, SL, TP) with right-margin non-overlapping tags
     if (levels) {
       const rawSpecs = [
-        { key: "take_profit", label: "TP", color: "#0f766e", dash: "4 3" },
-        { key: "entry", label: "Entry", color: "#0f172a", dash: "2 2" },
-        { key: "stop_loss", label: "SL", color: "#b91c1c", dash: "4 3" },
+        { key: "take_profit", label: "TP", color: "#10b981", dash: "4 3" },
+        { key: "entry", label: "Entry", color: "#f1f5f9", dash: "2 2" },
+        { key: "stop_loss", label: "SL", color: "#ef4444", dash: "4 3" },
       ]
         .filter((s) => Number.isFinite(levels[s.key]))
         .map((s) => ({ ...s, val: levels[s.key], y: yOf(levels[s.key]) }))
@@ -146,7 +146,7 @@
         lastTagY = tagY;
         svgNode.appendChild(svgEl("rect", {
           x: W - padR + 4, y: tagY - 10, width: padR - 8, height: 15,
-          rx: 4, fill: "#ffffff", stroke: s.color, "stroke-width": 1,
+          rx: 4, fill: "#111827", stroke: s.color, "stroke-width": 1,
         }));
         const tag = svgEl("text", { x: W - padR + 9, y: tagY + 1, fill: s.color, "font-size": 10.5, "font-weight": 700 });
         tag.textContent = `${s.label} ${s.val.toFixed(5)}`;
@@ -186,8 +186,8 @@
     for (let i = 0; i <= 4; i++) {
       const v = lo + ((hi - lo) * i) / 4;
       const y = yOf(v);
-      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
-      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 });
+      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#1f2d45", "stroke-width": 1 }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#94a3b8", "font-size": 11 });
       lbl.textContent = `$${v.toFixed(0)}`;
       svgNode.appendChild(lbl);
     }
@@ -195,8 +195,8 @@
     const ptsGross = curve.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.equity_gross).toFixed(1)}`).join(" ");
     const ptsNet = curve.map((c, i) => `${xOf(i).toFixed(1)},${yOf(c.equity_net).toFixed(1)}`).join(" ");
 
-    svgNode.appendChild(svgEl("polyline", { fill: "none", stroke: "#94a3b8", "stroke-width": 1.8, "stroke-dasharray": "4 3", points: ptsGross }));
-    svgNode.appendChild(svgEl("polyline", { fill: "none", stroke: "#0f766e", "stroke-width": 2.4, points: ptsNet }));
+    svgNode.appendChild(svgEl("polyline", { fill: "none", stroke: "#64748b", "stroke-width": 1.8, "stroke-dasharray": "4 3", points: ptsGross }));
+    svgNode.appendChild(svgEl("polyline", { fill: "none", stroke: "#10b981", "stroke-width": 2.4, points: ptsNet }));
 
     const t0 = svgEl("text", { x: padL, y: H - 6, fill: "#64748b", "font-size": 11 });
     t0.textContent = curve[0].timestamp;
