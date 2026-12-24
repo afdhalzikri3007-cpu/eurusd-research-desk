@@ -32,10 +32,21 @@
     return node;
   }
 
+  function applyUiPrefs() {
+    const theme = localStorage.getItem("fx_theme") === "light" ? "light" : "dark";
+    const layout = localStorage.getItem("fx_layout") === "topbar" ? "topbar" : "sidebar";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.layout = layout;
+    return { theme, layout };
+  }
+
+  applyUiPrefs();
+
   function renderNavbar(activePath) {
     const host = document.getElementById("topbar");
     if (!host) return;
     host.textContent = "";
+    const prefs = applyUiPrefs();
     const brand = el("a", { href: "/", class: "brand" }, [
       el("span", { class: "brand-mark", text: "FX" }),
       el("span", { text: "EUR/USD Studio" }),
@@ -49,7 +60,32 @@
         })
       )
     );
-    host.appendChild(el("div", { class: "topbar-inner" }, [brand, nav]));
+    const themeBtn = el("button", {
+      type: "button",
+      class: "ui-switch-btn",
+      title: "Ganti tema warna (Dark / Light)",
+      text: prefs.theme === "light" ? "Tema: Light" : "Tema: Dark",
+      onClick: () => {
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        localStorage.setItem("fx_theme", next);
+        renderNavbar(activePath);
+        toast(`Tema diubah ke ${next === "light" ? "Light (Putih)" : "Dark Terminal"}.`, "info", 2200);
+      },
+    });
+    const layoutBtn = el("button", {
+      type: "button",
+      class: "ui-switch-btn",
+      title: "Ganti tata letak (Sidebar / Topbar)",
+      text: prefs.layout === "topbar" ? "Layout: Topbar" : "Layout: Sidebar",
+      onClick: () => {
+        const next = document.documentElement.dataset.layout === "topbar" ? "sidebar" : "topbar";
+        localStorage.setItem("fx_layout", next);
+        renderNavbar(activePath);
+        toast(`Tata letak diubah ke ${next === "topbar" ? "Topbar (Atas)" : "Sidebar (Kiri)"}.`, "info", 2200);
+      },
+    });
+    const switches = el("div", { class: "ui-switches" }, [themeBtn, layoutBtn]);
+    host.appendChild(el("div", { class: "topbar-inner" }, [brand, nav, switches]));
   }
 
   function fmtNum(val, digits = 5) {
@@ -95,12 +131,18 @@
     const lo = minP - pad, hi = maxP + pad;
     const yOf = (p) => padT + ((hi - p) / (hi - lo)) * plotH;
 
+    const isLight = document.documentElement.dataset.theme === "light";
+    const gridStroke = isLight ? "#e2e8f0" : "#1f2d45";
+    const labelFill = isLight ? "#475569" : "#94a3b8";
+    const entryColor = isLight ? "#0b1220" : "#f1f5f9";
+    const pillFill = isLight ? "#ffffff" : "#111827";
+
     // Grid horizontal
     for (let i = 0; i <= 4; i++) {
       const val = lo + ((hi - lo) * i) / 4;
       const y = yOf(val);
-      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#1f2d45", "stroke-width": 1 }));
-      const lbl = svgEl("text", { x: W - padR + 6, y: y + 4, fill: "#94a3b8", "font-size": 11 });
+      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: gridStroke, "stroke-width": 1 }));
+      const lbl = svgEl("text", { x: W - padR + 6, y: y + 4, fill: labelFill, "font-size": 11 });
       lbl.textContent = val.toFixed(5);
       svgNode.appendChild(lbl);
     }
@@ -111,7 +153,7 @@
     bars.forEach((b, idx) => {
       const cx = padL + idx * step + step / 2;
       const bull = b.close >= b.open;
-      const color = bull ? "#10b981" : "#ef4444";
+      const color = bull ? (isLight ? "#0d6e63" : "#10b981") : (isLight ? "#b42318" : "#ef4444");
       svgNode.appendChild(svgEl("line", { x1: cx, y1: yOf(b.high), x2: cx, y2: yOf(b.low), stroke: color, "stroke-width": 1.6 }));
       const topY = yOf(Math.max(b.open, b.close));
       const botY = yOf(Math.min(b.open, b.close));
@@ -128,9 +170,9 @@
     // Trade plan horizontal lines (Entry, SL, TP) with right-margin non-overlapping tags
     if (levels) {
       const rawSpecs = [
-        { key: "take_profit", label: "TP", color: "#10b981", dash: "4 3" },
-        { key: "entry", label: "Entry", color: "#f1f5f9", dash: "2 2" },
-        { key: "stop_loss", label: "SL", color: "#ef4444", dash: "4 3" },
+        { key: "take_profit", label: "TP", color: isLight ? "#0d6e63" : "#10b981", dash: "4 3" },
+        { key: "entry", label: "Entry", color: entryColor, dash: "2 2" },
+        { key: "stop_loss", label: "SL", color: isLight ? "#b42318" : "#ef4444", dash: "4 3" },
       ]
         .filter((s) => Number.isFinite(levels[s.key]))
         .map((s) => ({ ...s, val: levels[s.key], y: yOf(levels[s.key]) }))
@@ -142,13 +184,13 @@
           x1: padL, y1: s.y, x2: W - padR, y2: s.y,
           stroke: s.color, "stroke-width": 1.5, "stroke-dasharray": s.dash,
         }));
-        const tagY = Math.max(padT + 8, Math.min(H - padB - 4, Math.max(s.y, lastTagY + 16)));
+        const tagY = Math.max(padT + 10, Math.min(H - padB - 6, Math.max(s.y, lastTagY + 20)));
         lastTagY = tagY;
         svgNode.appendChild(svgEl("rect", {
-          x: W - padR + 4, y: tagY - 10, width: padR - 8, height: 15,
-          rx: 4, fill: "#111827", stroke: s.color, "stroke-width": 1,
+          x: W - padR + 4, y: tagY - 11, width: padR - 8, height: 18,
+          rx: 4, fill: pillFill, stroke: s.color, "stroke-width": 1,
         }));
-        const tag = svgEl("text", { x: W - padR + 9, y: tagY + 1, fill: s.color, "font-size": 10.5, "font-weight": 700 });
+        const tag = svgEl("text", { x: W - padR + 9, y: tagY + 1.5, fill: s.color, "font-size": 10, "font-weight": 700 });
         tag.textContent = `${s.label} ${s.val.toFixed(5)}`;
         svgNode.appendChild(tag);
       });
@@ -183,11 +225,16 @@
     const xOf = (i) => padL + (i / (curve.length - 1)) * plotW;
     const yOf = (v) => padT + ((hi - v) / (hi - lo)) * plotH;
 
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const gridColor = isLight ? "#cbd5e1" : "#1f2d45";
+    const labelColor = isLight ? "#475569" : "#94a3b8";
+    const axisColor = isLight ? "#64748b" : "#64748b";
+
     for (let i = 0; i <= 4; i++) {
       const v = lo + ((hi - lo) * i) / 4;
       const y = yOf(v);
-      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#1f2d45", "stroke-width": 1 }));
-      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#94a3b8", "font-size": 11 });
+      svgNode.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: gridColor, "stroke-width": 1 }));
+      const lbl = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: labelColor, "font-size": 11 });
       lbl.textContent = `$${v.toFixed(0)}`;
       svgNode.appendChild(lbl);
     }

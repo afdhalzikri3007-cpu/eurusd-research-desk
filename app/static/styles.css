@@ -25,6 +25,56 @@
   --radius-sm: 8px;
 }
 
+:root[data-theme="light"] {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-alt: #eef2f6;
+  --border: #dde3ec;
+  --border-strong: #c5cedb;
+  --ink: #0b1220;
+  --ink-muted: #475569;
+  --ink-soft: #64748b;
+  --teal: #0d6e63;
+  --teal-bg: #e6f4f1;
+  --teal-border: #99d5cb;
+  --crimson: #b42318;
+  --crimson-bg: #fef2f2;
+  --crimson-border: #fecaca;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+  --shadow-sm: 0 1px 3px rgba(11, 18, 32, 0.06);
+  --shadow-md: 0 10px 25px rgba(11, 18, 32, 0.10);
+}
+
+:root[data-theme="light"] .topbar {
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .brand-mark,
+:root[data-theme="light"] .btn-primary {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .nav-link.active {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+
+:root[data-theme="light"] .toast {
+  background: #ffffff;
+  color: #0b1220;
+}
+
+:root[data-theme="light"] table select {
+  background: #ffffff;
+  color: #0b1220;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -281,7 +331,7 @@ a:hover {
   color: var(--ink);
 }
 
-.field input, .field select, .field textarea {
+.field input, .field select, .field textarea, table select {
   width: 100%;
   padding: 9px 11px;
   border: 1px solid var(--border-strong);
@@ -289,7 +339,13 @@ a:hover {
   font-family: inherit;
   font-size: 0.93rem;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--surface-alt);
+}
+
+table select {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 0.82rem;
 }
 
 .field input:focus, .field select:focus, .field textarea:focus {
@@ -526,13 +582,14 @@ button.is-loading {
 
 .toast {
   pointer-events: auto;
-  background: var(--ink);
-  color: #ffffff;
-  padding: 11px 15px;
+  background: #182235;
+  color: #f1f5f9;
+  padding: 12px 16px;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
   font-weight: 500;
   box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-strong);
   border-left: 4px solid var(--teal);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -540,6 +597,87 @@ button.is-loading {
 .toast-success { border-left-color: #10b981; }
 .toast-warning { border-left-color: #f59e0b; }
 .toast-danger { border-left-color: #ef4444; }
+
+.ui-switches {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ui-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ui-switch-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+@media (min-width: 1024px) {
+  html:not([data-layout="topbar"]) body {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  html:not([data-layout="topbar"]) .topbar {
+    height: 100vh;
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+    background: #0c1220;
+  }
+
+  :root[data-theme="light"]:not([data-layout="topbar"]) .topbar {
+    background: #ffffff;
+  }
+
+  html:not([data-layout="topbar"]) .topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 22px 16px;
+    gap: 24px;
+    height: 100%;
+  }
+
+  html:not([data-layout="topbar"]) .nav-links {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  html:not([data-layout="topbar"]) .nav-link {
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  html:not([data-layout="topbar"]) .ui-switches {
+    margin-top: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html:not([data-layout="topbar"]) .ui-switch-btn {
+    justify-content: space-between;
+    padding: 8px 10px;
+  }
+
+  html:not([data-layout="topbar"]) .container {
+    width: 100%;
+    padding: 28px 32px 60px;
+  }
+}
 
 svg.chart {
   width: 100%;
